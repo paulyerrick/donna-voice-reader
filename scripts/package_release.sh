@@ -25,7 +25,7 @@ rm -f "${OUT_DIR}/${DMG_NAME}"
 hdiutil create \
   -volname "Donna Voice Reader" \
   -srcfolder "dist/Donna.app" \
-  -ov -format UDZO \
+  -ov -format ULFO \
   "${OUT_DIR}/${DMG_NAME}"
 
 echo ""

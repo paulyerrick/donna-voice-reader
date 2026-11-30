@@ -15,9 +15,12 @@ release/
 .DS_Store
 venv-kokoro-test/
 assets/kokoro/kokoro-v1_0.pth
+assets/kokoro/*.safetensors
 assets/kokoro/voices/*.pt
+assets/kokoro/voices/*.safetensors
 .cursor/
 spline-3d-integration-skill.zip
 static/liquid-glass/
 static/vendor/
 assets/liquid-glass/
+venv-x86/
