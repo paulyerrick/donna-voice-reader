@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Donna Quick Read</title>
+<style>
+  :root {
+    --accent1: #ff00aa;
+    --accent2: #00e5ff;
+    --gradient: linear-gradient(135deg, var(--accent1), var(--accent2));
+    --bg: #0c0c10;
+    --panel: rgba(255, 255, 255, 0.035);
+    --line: rgba(255, 255, 255, 0.08);
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; }
+  html, body {
+    margin: 0;
+    height: 100%;
+    background: var(--bg);
+    color: var(--text);
+    font: 13px/1.4 -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+    -webkit-user-select: none;
+    user-select: none;
+    overflow: hidden;
+  }
+  body {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 12px 14px 14px;
+    background:
+      radial-gradient(120% 80% at 0% 0%, color-mix(in srgb, var(--accent1) 14%, transparent), transparent 60%),
+      radial-gradient(120% 80% at 100% 100%, color-mix(in srgb, var(--accent2) 10%, transparent), transparent 60%),
+      var(--bg);
+  }
+  button {
+    font: inherit;
+    color: inherit;
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+  }
+  button:disabled { cursor: default; opacity: 0.35; }
+
+  header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    background: var(--gradient);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+  }
+  .title { font-weight: 600; letter-spacing: -0.01em; }
+  .status {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+    font-size: 12px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .status-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: #64748b;
+    flex: none;
+    transition: background-color 0.2s, box-shadow 0.2s;
+  }
+  .status.error { color: #fda4af; }
+  .icon-btn {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--muted);
+    flex: none;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .icon-btn:hover:not(:disabled) { background: rgba(255, 255, 255, 0.07); color: #fff; }
+
+  .text-shell {
+    flex: 1;
+    min-height: 0;
+    padding: 1px;
+    border-radius: 12px;
+    background: linear-gradient(140deg,
+      color-mix(in srgb, var(--accent1) 35%, transparent),
+      color-mix(in srgb, var(--accent2) 25%, transparent),
+      rgba(255, 255, 255, 0.05));
+  }
+  textarea {
+    width: 100%;
+    height: 100%;
+    resize: none;
+    border: 0;
+    outline: none;
+    border-radius: 11px;
+    padding: 10px 12px;
+    background: rgba(12, 12, 16, 0.92);
+    color: var(--text);
+    font: 13.5px/1.45 -apple-system, BlinkMacSystemFont, 'SF Pro Text', system-ui, sans-serif;
+    -webkit-user-select: text;
+    user-select: text;
+  }
+  textarea::placeholder { color: #64748b; }
+
+  .controls {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .round {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    background: var(--panel);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #cbd5e1;
+    transition: background-color 0.15s;
+  }
+  .round:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); }
+  .play-ring {
+    padding: 2px;
+    border-radius: 50%;
+    background: var(--gradient);
+    box-shadow: 0 0 22px -6px color-mix(in srgb, var(--accent1) 60%, transparent);
+  }
+  .play-ring.loading { animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 0 22px -6px color-mix(in srgb, var(--accent1) 60%, transparent); }
+    50% { box-shadow: 0 0 28px -2px color-mix(in srgb, var(--accent1) 70%, transparent); }
+  }
+  .play {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+  }
+  .play:hover { background: #16161d; }
+  .spacer { flex: 1; }
+  .speed {
+    display: inline-flex;
+    align-items: center;
+    padding: 2px;
+    border-radius: 9999px;
+    border: 1px solid var(--line);
+    background: var(--panel);
+  }
+  .speed button {
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #cbd5e1;
+  }
+  .speed button:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); color: #fff; }
+  .speed .value {
+    width: auto;
+    min-width: 46px;
+    padding: 0 4px;
+    border-radius: 9999px;
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+</style>
+</head>
+<body>
+  <header>
+    <div class="logo" aria-hidden="true">
+      <svg width="12" height="12" viewBox="0 0 24 24"><g fill="none" stroke="#fff" stroke-linecap="round" stroke-width="2"><path d="M12 4L12 20"/><path d="M16 7L16 17"/><path d="M8 7L8 17"/><path d="M20 11L20 13"/><path d="M4 11L4 13"/></g></svg>
+    </div>
+    <span class="title">Donna</span>
+    <div class="status" id="status"><span class="status-dot" id="status-dot"></span><span id="status-label">Paste to start reading</span></div>
+    <button class="icon-btn" id="open-main" title="Open full Donna window" aria-label="Open full Donna window">
+      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8"><path d="M14 4h6v6"/><path d="M20 4l-7 7"/><path d="M10 20H4v-6"/><path d="M4 20l7-7"/></g></svg>
+    </button>
+  </header>
+
+  <div class="text-shell">
+    <textarea id="text" spellcheck="false"
+      placeholder="Paste text here and Donna starts reading. Press Enter to read what you type."></textarea>
+  </div>
+
+  <div class="controls">
+    <button class="round" id="back" title="Back 10s" aria-label="Back 10 seconds">
+      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><path d="M13 8.77l6.1-4.46c1.3-.9 2.9.27 2.9 2.12v11.14c0 1.85-1.6 3.02-2.9 2.12L13 15.23"/><path d="M13 7.12v9.76c0 1.61-1.47 2.64-2.66 1.85l-7.42-4.88c-1.23-.8-1.23-2.9 0-3.7l7.42-4.88C11.53 4.48 13 5.5 13 7.12z"/></g></svg>
+    </button>
+    <div class="play-ring" id="play-ring">
+      <button class="play" id="play" title="Play / pause" aria-label="Play or pause">
+        <svg id="play-icon" width="16" height="16" viewBox="0 0 24 24" aria-hidden="true"></svg>
+      </button>
+    </div>
+    <button class="round" id="forward" title="Forward 10s" aria-label="Forward 10 seconds">
+      <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.8"><path d="M11 8.77L4.9 4.31C3.6 3.41 2 4.58 2 6.43v11.14c0 1.85 1.6 3.02 2.9 2.12L11 15.23"/><path d="M11 7.12v9.76c0 1.61 1.47 2.64 2.66 1.85l7.42-4.88c1.23-.8 1.23-2.9 0-3.7l-7.42-4.88C12.47 4.48 11 5.5 11 7.12z"/></g></svg>
+    </button>
+    <div class="spacer"></div>
+    <div class="speed" role="group" aria-label="Reading speed">
+      <button id="slower" title="Slower" aria-label="Slower">
+        <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4"/></svg>
+      </button>
+      <button class="value" id="speed-value" title="Reading speed. Click to reset to 1×">1×</button>
+      <button id="faster" title="Faster" aria-label="Faster">
+        <svg width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2.4"/></svg>
+      </button>
+    </div>
+  </div>
+
+<script>
+(() => {
+  // Keep in sync with SPEED_STEPS in index.html.
+  const SPEED_STEPS = [0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
+  const ICON_PLAY = '<path fill="currentColor" d="M20.4086 9.35258C22.5305 10.5065 22.5305 13.4935 20.4086 14.6474L7.59662 21.6145C5.53435 22.736 3 21.2763 3 18.9671L3 5.0329C3 2.72368 5.53435 1.26402 7.59661 2.38548L20.4086 9.35258Z"/>';
+  const ICON_PAUSE = '<path fill="currentColor" d="M2 6c0-1.89 0-2.83.59-3.41C3.17 2 4.11 2 6 2s2.83 0 3.41.59C10 3.17 10 4.11 10 6v12c0 1.89 0 2.83-.59 3.41C8.83 22 7.89 22 6 22s-2.83 0-3.41-.59C2 20.83 2 19.89 2 18V6ZM14 6c0-1.89 0-2.83.59-3.41C15.17 2 16.11 2 18 2s2.83 0 3.41.59C22 3.17 22 4.11 22 6v12c0 1.89 0 2.83-.59 3.41-.58.59-1.52.59-3.41.59s-2.83 0-3.41-.59C14 20.83 14 19.89 14 18V6Z"/>';
+
+  const $ = (id) => document.getElementById(id);
+  const textEl = $('text');
+  const statusEl = $('status');
+  const statusDot = $('status-dot');
+  const statusLabel = $('status-label');
+  const playIcon = $('play-icon');
+  const playRing = $('play-ring');
+  const speedValue = $('speed-value');
+
+  let state = { status: 'idle', active: false, speed: 1, speedNote: '', error: '', hasText: false };
+  let lastSent = '';
+
+  const api = () => window.pywebview && window.pywebview.api;
+  const remote = (action, value) => api()?.remote(action, value ?? null);
+
+  function speak(text) {
+    text = text.trim();
+    if (!text) return;
+    lastSent = text;
+    remote('speak', text);
+    // Show progress right away; the main window confirms shortly.
+    update({ ...state, status: 'generating', active: true, error: '' });
+  }
+
+  function formatSpeed(v) { return `${Number(Number(v).toFixed(2))}×`; }
+
+  function stepSpeed(direction) {
+    let i = 0;
+    SPEED_STEPS.forEach((s, j) => { if (Math.abs(s - state.speed) < Math.abs(SPEED_STEPS[i] - state.speed)) i = j; });
+    const next = SPEED_STEPS[Math.max(0, Math.min(SPEED_STEPS.length - 1, i + direction))];
+    remote('speed', next);
+    update({ ...state, speed: next });
+  }
+
+  function update(next) {
+    state = { ...state, ...next };
+    const root = document.documentElement.style;
+    if (state.accent1) root.setProperty('--accent1', state.accent1);
+    if (state.accent2) root.setProperty('--accent2', state.accent2);
+
+    let label = 'Paste to start reading';
+    let dot = '#64748b';
+    let glow = 'none';
+    if (state.error) {
+      label = state.error;
+    } else if (state.status === 'speaking') {
+      label = 'Reading…';
+      dot = state.accent1 || '#ff00aa';
+      glow = `0 0 8px ${dot}`;
+    } else if (state.status === 'generating') {
+      label = 'Getting ready…';
+      dot = '#ffaa00';
+      glow = '0 0 8px #ffaa00';
+    } else if (state.status === 'paused') {
+      label = 'Paused';
+    } else if (state.hasText) {
+      label = 'Ready';
+    }
+    if (!state.error && state.speedNote) label += ` · ${state.speedNote}`;
+    statusLabel.textContent = label;
+    statusEl.title = label;
+    statusEl.classList.toggle('error', !!state.error);
+    statusDot.style.background = state.error ? '#f43f5e' : dot;
+    statusDot.style.boxShadow = state.error ? 'none' : glow;
+
+    playIcon.innerHTML = state.active ? ICON_PAUSE : ICON_PLAY;
+    playRing.classList.toggle('loading', state.status === 'generating');
+    speedValue.textContent = formatSpeed(state.speed || 1);
+    $('slower').disabled = state.speed <= SPEED_STEPS[0];
+    $('faster').disabled = state.speed >= SPEED_STEPS[SPEED_STEPS.length - 1];
+  }
+
+  // Paste = read it now.
+  textEl.addEventListener('paste', () => setTimeout(() => speak(textEl.value), 0));
+
+  textEl.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && !e.shiftKey && !e.metaKey && !e.altKey) {
+      e.preventDefault();
+      speak(textEl.value);
+    }
+  });
+
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      e.preventDefault();
+      api()?.hide_panel();
+    } else if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
+      e.preventDefault();
+      $('play').click();
+    }
+  });
+
+  $('play').addEventListener('click', () => {
+    const text = textEl.value.trim();
+    if (text && text !== lastSent) speak(text);
+    else if (text || state.hasText) remote('toggle');
+    else textEl.focus();
+  });
+  $('back').addEventListener('click', () => remote('skip', -10));
+  $('forward').addEventListener('click', () => remote('skip', 10));
+  $('slower').addEventListener('click', () => stepSpeed(-1));
+  $('faster').addEventListener('click', () => stepSpeed(1));
+  $('speed-value').addEventListener('click', () => { remote('speed', 1); update({ ...state, speed: 1 }); });
+  $('open-main').addEventListener('click', () => api()?.open_main());
+
+  window.donnaMini = {
+    update,
+    onShow() {
+      textEl.focus();
+      textEl.select();   // so a paste replaces the previous text
+      remote('publish');
+    },
+  };
+
+  window.addEventListener('pywebviewready', async () => {
+    try {
+      const s = await api().get_state();
+      if (s && Object.keys(s).length) update(s);
+    } catch (e) { /* main window not ready yet; it will publish */ }
+  });
+  update(state);
+})();
+</script>
+</body>
+</html>

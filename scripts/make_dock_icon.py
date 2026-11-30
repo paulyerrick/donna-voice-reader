@@ -1,127 +1,121 @@
 #!/usr/bin/env python3
-"""Build a macOS dock icon matching the Donna UI nav logo."""
+"""Build the macOS app icon (assets/icon-1024.png) matching the Donna UI nav logo.
+
+Follows Apple's macOS icon grid so Donna sits alongside other Dock icons: an
+824x824 rounded-rect body (corner radius ~185) centered on a transparent
+1024x1024 canvas, with a soft drop shadow in the margin. macOS does not mask or
+round app icons itself, so the shape and transparency must be in the image.
+"""
 
 import os
 from PIL import Image, ImageDraw, ImageFilter
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(ROOT, "assets", "icon-1024.png")
+
 SIZE = 1024
-BG = (7, 7, 9)
+BODY = 824                      # Apple macOS icon grid: body size on a 1024 canvas
+RADIUS = 185                    # corner radius of the body at that size
+SS = 4                          # supersampling factor for smooth (anti-aliased) edges
 
 ACCENT1 = (255, 0, 170)   # #ff00aa
 ACCENT2 = (0, 229, 255)   # #00e5ff
 
 
-def lerp_color(c1, c2, t):
-    return tuple(int(c1[i] + (c2[i] - c1[i]) * t) for i in range(3))
+def body_box(scale=1):
+    m = (SIZE - BODY) // 2
+    return tuple(v * scale for v in (m, m, m + BODY, m + BODY))
 
 
-def rounded_rect_mask(size, box, radius):
-    mask = Image.new("L", size, 0)
-    ImageDraw.Draw(mask).rounded_rectangle(box, radius=radius, fill=255)
-    return mask
+def aa_mask(draw_fn):
+    """Render a mask at SS x resolution and downsample, for anti-aliased edges."""
+    big = Image.new("L", (SIZE * SS, SIZE * SS), 0)
+    draw_fn(ImageDraw.Draw(big))
+    return big.resize((SIZE, SIZE), Image.LANCZOS)
 
 
-def gradient_rounded_rect(size, box, radius, c1, c2):
-    x0, y0, x1, y1 = box
-    layer = Image.new("RGBA", size, (0, 0, 0, 0))
-    draw = ImageDraw.Draw(layer)
-    width = max(x1 - x0, 1)
-    for x in range(x0, x1):
-        t = (x - x0) / (width - 1) if width > 1 else 0
-        draw.line([(x, y0), (x, y1)], fill=lerp_color(c1, c2, t) + (255,))
-    mask = rounded_rect_mask(size, box, radius)
-    layer.putalpha(mask)
+def body_mask():
+    return aa_mask(lambda d: d.rounded_rectangle(body_box(SS), radius=RADIUS * SS, fill=255))
+
+
+def horizontal_gradient():
+    """Pink (left edge of the body) to cyan (right edge), like the in-app logo."""
+    x0, _, x1, _ = body_box()
+    ramp = Image.new("RGB", (SIZE, 1))
+    px = ramp.load()
+    for x in range(SIZE):
+        t = min(max((x - x0) / (x1 - x0), 0.0), 1.0)
+        px[x, 0] = tuple(int(ACCENT1[c] + (ACCENT2[c] - ACCENT1[c]) * t) for c in range(3))
+    return ramp.resize((SIZE, SIZE)).convert("RGBA")
+
+
+def drop_shadow(mask):
+    """Soft shadow like Apple's icon template: slightly offset down, blurred."""
+    shadow = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    alpha = mask.point(lambda a: int(a * 0.32))
+    shifted = Image.new("L", (SIZE, SIZE), 0)
+    shifted.paste(alpha, (0, 12))
+    shadow.putalpha(shifted.filter(ImageFilter.GaussianBlur(radius=14)))
+    return shadow
+
+
+def glass_highlight():
+    """Soft white sheen across the top of the body."""
+    x0, y0, x1, y1 = body_box()
+    inset = 34
+    hl = aa_mask(lambda d: d.rounded_rectangle(
+        [(x0 + inset) * SS, (y0 + inset) * SS, (x1 - inset) * SS, (y0 + BODY * 0.44) * SS],
+        radius=(RADIUS - inset) * SS, fill=255,
+    )).filter(ImageFilter.GaussianBlur(radius=10))
+    layer = Image.new("RGBA", (SIZE, SIZE), (255, 255, 255, 0))
+    layer.putalpha(hl.point(lambda a: int(a * 0.12)))
     return layer
 
 
-def draw_soundwave(size, box, bar_heights, bar_width, gap, color=(255, 255, 255, 240)):
-    layer = Image.new("RGBA", size, (0, 0, 0, 0))
-    draw = ImageDraw.Draw(layer)
-    x0, y0, x1, y1 = box
-    cx = (x0 + x1) / 2
-    cy = (y0 + y1) / 2
-    max_h = (y1 - y0) * 0.62
-    total_w = len(bar_heights) * bar_width + (len(bar_heights) - 1) * gap
-    start_x = cx - total_w / 2
-    for i, h in enumerate(bar_heights):
-        bh = max_h * h
-        bx0 = start_x + i * (bar_width + gap)
-        bx1 = bx0 + bar_width
-        by0 = cy - bh / 2
-        by1 = cy + bh / 2
-        draw.rounded_rectangle([bx0, by0, bx1, by1], radius=bar_width / 2, fill=color)
-    return layer
+def soundwave():
+    """White rounded bars, centered on the body."""
+    heights = [0.38, 0.72, 1.0, 0.58, 0.34]
+    bar_w, gap = 46, 32
+    max_h = BODY * 0.40
+    total_w = len(heights) * bar_w + (len(heights) - 1) * gap
+    cx = cy = SIZE / 2
+    x = cx - total_w / 2
 
+    def draw(d):
+        for i, h in enumerate(heights):
+            bx0 = x + i * (bar_w + gap)
+            bh = max_h * h
+            d.rounded_rectangle(
+                [bx0 * SS, (cy - bh / 2) * SS, (bx0 + bar_w) * SS, (cy + bh / 2) * SS],
+                radius=bar_w / 2 * SS, fill=255,
+            )
 
-def ambient_glow(size):
-    layer = Image.new("RGBA", size, (0, 0, 0, 0))
-    draw = ImageDraw.Draw(layer)
-    draw.ellipse([80, 180, 560, 660], fill=(255, 0, 170, 42))
-    draw.ellipse([464, 364, 944, 844], fill=(0, 229, 255, 36))
-    return layer.filter(ImageFilter.GaussianBlur(radius=90))
+    mask = aa_mask(draw)
+    bars = Image.new("RGBA", (SIZE, SIZE), (255, 255, 255, 0))
+    bars.putalpha(mask.point(lambda a: int(a * 0.95)))
 
-
-def glass_highlight(size, box, radius):
-    x0, y0, x1, y1 = box
-    layer = Image.new("RGBA", size, (0, 0, 0, 0))
-    draw = ImageDraw.Draw(layer)
-    inset = radius * 0.18
-    draw.rounded_rectangle(
-        [x0 + inset, y0 + inset, x1 - inset, y0 + (y1 - y0) * 0.42],
-        radius=radius * 0.55,
-        fill=(255, 255, 255, 38),
-    )
-    mask = rounded_rect_mask(size, box, radius)
-    return Image.composite(
-        layer, Image.new("RGBA", size, (0, 0, 0, 0)), mask
-    ).filter(ImageFilter.GaussianBlur(radius=6))
-
-
-def outer_glow(size, box, radius):
-    glow = gradient_rounded_rect(size, box, radius, ACCENT1, ACCENT2)
-    glow = glow.filter(ImageFilter.GaussianBlur(radius=28))
-    alpha = glow.split()[3].point(lambda a: int(a * 0.55))
-    glow.putalpha(alpha)
-    return glow
+    # Subtle shadow under the bars so they lift off the gradient.
+    shadow = Image.new("RGBA", (SIZE, SIZE), (40, 0, 60, 0))
+    sm = Image.new("L", (SIZE, SIZE), 0)
+    sm.paste(mask.point(lambda a: int(a * 0.28)), (0, 6))
+    shadow.putalpha(sm.filter(ImageFilter.GaussianBlur(radius=10)))
+    return Image.alpha_composite(shadow, bars)
 
 
 def main():
     os.makedirs(os.path.dirname(OUT), exist_ok=True)
-    dim = (SIZE, SIZE)
+    mask = body_mask()
 
-    canvas = Image.new("RGBA", dim, BG + (255,))
-    canvas = Image.alpha_composite(canvas, ambient_glow(dim))
+    body = horizontal_gradient()
+    body = Image.alpha_composite(body, glass_highlight())
+    body = Image.alpha_composite(body, soundwave())
+    body.putalpha(mask)
 
-    logo_size = 620
-    margin = (SIZE - logo_size) // 2
-    box = (margin, margin, margin + logo_size, margin + logo_size)
-    radius = int(logo_size * 0.28)
+    canvas = Image.new("RGBA", (SIZE, SIZE), (0, 0, 0, 0))
+    canvas = Image.alpha_composite(canvas, drop_shadow(mask))
+    canvas = Image.alpha_composite(canvas, body)
 
-    canvas = Image.alpha_composite(canvas, outer_glow(dim, box, radius))
-    canvas = Image.alpha_composite(canvas, gradient_rounded_rect(dim, box, radius, ACCENT1, ACCENT2))
-    canvas = Image.alpha_composite(canvas, glass_highlight(dim, box, radius))
-
-    wave_box = (box[0] + 130, box[1] + 130, box[2] - 130, box[3] - 130)
-    canvas = Image.alpha_composite(
-        canvas,
-        draw_soundwave(dim, wave_box, [0.38, 0.72, 1.0, 0.58, 0.34], bar_width=34, gap=24),
-    )
-
-    vignette = Image.new("RGBA", dim, (0, 0, 0, 0))
-    ImageDraw.Draw(vignette).ellipse([0, 0, SIZE, SIZE], fill=(0, 0, 0, 0))
-    for i, alpha in enumerate(range(0, 90, 3)):
-        inset = i * 5
-        ImageDraw.Draw(vignette).rectangle(
-            [inset, inset, SIZE - inset, SIZE - inset],
-            outline=(7, 7, 9, min(alpha, 80)),
-            width=8,
-        )
-    vignette = vignette.filter(ImageFilter.GaussianBlur(radius=18))
-    canvas = Image.alpha_composite(canvas, vignette)
-
-    canvas.convert("RGB").save(OUT, "PNG")
+    canvas.save(OUT, "PNG")
     print(f"Wrote {OUT}")
 
 

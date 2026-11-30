@@ -4,15 +4,11 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Donna - Voice Reader</title>
-<script src="https://cdn.tailwindcss.com"></script>
-<script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/styles.css">
 <style>
-  body { font-family: 'Inter', system-ui, sans-serif; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Inter', system-ui, sans-serif; }
   .reader-text {
-    font-family: 'Source Serif 4', 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
+    font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
     font-size: 1.125rem;
     line-height: 1.65;
     letter-spacing: 0.012em;
@@ -20,7 +16,7 @@
     color: rgba(241, 245, 249, 0.92);
   }
   .reader-text::placeholder {
-    font-family: 'Source Serif 4', Georgia, serif;
+    font-family: 'Iowan Old Style', 'Palatino Linotype', Georgia, serif;
     font-style: italic;
     color: rgba(148, 163, 184, 0.75);
     opacity: 1;
@@ -193,6 +189,49 @@
     0%, 100% { box-shadow: 0 0 40px -8px var(--theme-play-glow); }
     50% { box-shadow: 0 0 50px -4px var(--theme-play-glow); }
   }
+  .speed-control {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+  .speed-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 2px;
+    padding: 3px;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.03);
+  }
+  .speed-step {
+    width: 28px;
+    height: 28px;
+    border-radius: 9999px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #cbd5e1;
+    transition: background-color 0.15s, color 0.15s;
+  }
+  .speed-step:hover:not(:disabled) { background: rgba(255, 255, 255, 0.08); color: #fff; }
+  .speed-step:disabled { opacity: 0.3; }
+  .speed-value {
+    min-width: 58px;
+    text-align: center;
+    font-size: 13px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    color: #e2e8f0;
+    border-radius: 9999px;
+    padding: 4px 6px;
+  }
+  .speed-value:hover { background: rgba(255, 255, 255, 0.06); }
+  .speed-note {
+    min-height: 16px;
+    font-size: 11px;
+    color: #94a3b8;
+  }
   .error-banner {
     display: none;
     padding: 10px 14px;
@@ -260,7 +299,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 0 1.5rem;
+    padding: 0 1.5rem 0 5.25rem; /* left room for the macOS window buttons */
     border-bottom: 1px solid rgba(255, 255, 255, 0.05);
     background: rgba(7, 7, 9, 0.5);
     backdrop-filter: blur(24px);
@@ -446,13 +485,13 @@
 <nav class="app-nav">
   <div class="app-nav-brand flex items-center gap-2 font-medium text-white">
     <div id="nav-logo" class="w-7 h-7 rounded-lg flex items-center justify-center" style="background: var(--theme-gradient-accent);">
-      <iconify-icon icon="solar:soundwave-linear" width="16" class="text-white"></iconify-icon>
+      <svg width="16" height="16" viewBox="0 0 24 24" class="text-white" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M12 4L12 20"/><path d="M16 7L16 17"/><path d="M8 7L8 17"/><path d="M20 11L20 13"/><path d="M4 11L4 13"/></g></svg>
     </div>
     <span class="tracking-tight">Donna</span>
   </div>
   <div class="app-nav-actions">
     <button onclick="openSettings()" class="text-slate-400 hover:text-white transition-colors flex items-center gap-1.5" title="Settings">
-      <iconify-icon icon="solar:settings-linear" width="18"></iconify-icon>
+      <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12.0005 2C12.9324 2 13.3983 2 13.7658 2.15224C14.2559 2.35523 14.6452 2.74458 14.8482 3.23463C14.9409 3.45833 14.9772 3.71848 14.9914 4.09794C15.0122 4.65566 15.2982 5.17191 15.7816 5.45096C16.2649 5.73002 16.855 5.71959 17.3484 5.4588C17.6841 5.28136 17.9276 5.18269 18.1676 5.15109C18.6935 5.08185 19.2254 5.22436 19.6462 5.54727C19.9618 5.78945 20.1948 6.19297 20.6607 7C21.1267 7.80703 21.3596 8.21055 21.4116 8.60497C21.4808 9.13087 21.3383 9.66273 21.0154 10.0835C20.868 10.2757 20.6608 10.4371 20.3392 10.6392C19.8667 10.9361 19.5626 11.4418 19.5626 11.9999C19.5626 12.558 19.8666 13.0639 20.3392 13.3608C20.6607 13.5628 20.8679 13.7243 21.0153 13.9164C21.3382 14.3372 21.4807 14.8691 21.4115 15.395C21.3595 15.7894 21.1266 16.1929 20.6606 16.9999C20.1947 17.807 19.9617 18.2105 19.6461 18.4527C19.2253 18.7756 18.6934 18.9181 18.1675 18.8488C17.9275 18.8172 17.6841 18.7186 17.3484 18.5412C16.8549 18.2804 16.2648 18.2699 15.7815 18.549C15.2982 18.8281 15.0122 19.3443 14.9914 19.902C14.9772 20.2815 14.9409 20.5417 14.8482 20.7654C14.6452 21.2554 14.2559 21.6448 13.7658 21.8478C13.3983 22 12.9324 22 12.0005 22C11.0686 22 10.6027 22 10.2351 21.8478C9.74505 21.6448 9.35571 21.2554 9.15272 20.7654C9.06006 20.5417 9.0238 20.2815 9.0096 19.9021C8.98874 19.3443 8.70273 18.8281 8.21939 18.549C7.73605 18.27 7.14596 18.2804 6.65253 18.5412C6.31681 18.7186 6.07338 18.8173 5.83333 18.8489C5.30743 18.9181 4.77557 18.7756 4.35475 18.4527C4.03913 18.2106 3.80616 17.807 3.34022 17C2.87428 16.193 2.64131 15.7894 2.58938 15.395C2.52015 14.8691 2.66266 14.3373 2.98557 13.9165C3.13297 13.7244 3.34013 13.5629 3.66167 13.3608C4.13424 13.0639 4.43832 12.5581 4.43835 12C4.43838 11.4419 4.13429 10.936 3.66167 10.639C3.34019 10.437 3.13305 10.2756 2.98566 10.0835C2.66276 9.66266 2.52025 9.1308 2.58948 8.60491C2.64141 8.21048 2.87438 7.80697 3.34032 6.99993C3.80626 6.1929 4.03923 5.78938 4.35485 5.5472C4.77567 5.22429 5.30753 5.08178 5.83342 5.15102C6.07349 5.18262 6.31693 5.2813 6.65268 5.45876C7.14608 5.71954 7.73612 5.72996 8.21943 5.45093C8.70274 5.17189 8.98875 4.65568 9.0096 4.09799C9.02379 3.7185 9.06005 3.45834 9.15272 3.23463C9.35571 2.74458 9.74505 2.35523 10.2351 2.15224C10.6027 2 11.0686 2 12.0005 2Z"/></g></svg>
     </button>
   </div>
 </nav>
@@ -478,7 +517,7 @@
       </div>
       <div class="text-bubble-footer">
         <button id="clear-btn" class="px-3 py-1.5 rounded-full border border-white/[0.08] bg-white/[0.04] hover:bg-white/[0.08] text-slate-300 text-xs font-medium transition-colors flex items-center gap-1.5">
-          <iconify-icon icon="solar:eraser-linear" width="14"></iconify-icon>
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M13.7713 17.314L6.68596 10.2287M11.4096 5.50506C13.0796 3.83502 13.9146 3 14.9522 3C15.9899 3 16.8249 3.83502 18.4949 5.50506C20.165 7.1751 21 8.01012 21 9.04776C21 10.0854 20.165 10.9204 18.4949 12.5904L12.5904 18.4949C10.9204 20.165 10.0854 21 9.04776 21C8.01012 21 7.1751 20.165 5.50506 18.4949C3.83502 16.8249 3 15.9899 3 14.9522C3 13.9146 3.83502 13.0796 5.50506 11.4096L11.4096 5.50506Z"/><path d="M9 21H21"/></g></svg>
           Clear
         </button>
       </div>
@@ -490,16 +529,28 @@
   <div class="w-full max-w-2xl flex flex-col gap-4">
     <div class="flex items-center justify-center gap-4">
       <button id="rewind-btn" class="w-10 h-10 rounded-full border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06] transition-colors flex items-center justify-center text-slate-300" title="Back 10s">
-        <iconify-icon icon="solar:rewind-back-linear" width="18"></iconify-icon>
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M13 8.76844L19.0966 4.30838C20.3991 3.41122 21.9998 4.57895 21.9998 6.42632L21.9998 17.5737C21.9998 19.4211 20.3991 20.5888 19.0966 19.6916L13 15.2316"/><path d="M13 7.12303L13 16.877C13 18.4934 11.5327 19.5152 10.3388 18.7302L2.92135 13.8532C1.69288 13.0455 1.69288 10.9545 2.92136 10.1468L10.3388 5.26983C11.5327 4.48482 13 5.50658 13 7.12303Z"/></g></svg>
       </button>
       <div id="play-wrap" style="background: var(--theme-gradient-accent); padding: 2px; border-radius: 9999px;" class="play-btn-glow">
         <button id="play-btn" class="w-14 h-14 rounded-full bg-[#0c0c10] hover:bg-[#14141a] transition-colors flex items-center justify-center text-white disabled:opacity-50">
-          <iconify-icon id="play-icon" icon="solar:play-bold" width="24"></iconify-icon>
+          <svg id="play-icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.4086 9.35258C22.5305 10.5065 22.5305 13.4935 20.4086 14.6474L7.59662 21.6145C5.53435 22.736 3 21.2763 3 18.9671L3 5.0329C3 2.72368 5.53435 1.26402 7.59661 2.38548L20.4086 9.35258Z"/></svg>
         </button>
       </div>
       <button id="forward-btn" class="w-10 h-10 rounded-full border border-white/[0.08] bg-white/[0.03] hover:bg-white/[0.06] transition-colors flex items-center justify-center text-slate-300" title="Forward 10s">
-        <iconify-icon icon="solar:rewind-forward-linear" width="18"></iconify-icon>
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="1.5"><path d="M10.9998 8.76844L4.90312 4.30838C3.60064 3.41122 2 4.57895 2 6.42632L2 17.5737C2 19.4211 3.60065 20.5888 4.90313 19.6916L10.9998 15.2316"/><path d="M11 7.12303L11 16.877C11 18.4934 12.4673 19.5152 13.6612 18.7302L21.0786 13.8532C22.3071 13.0455 22.3071 10.9545 21.0786 10.1468L13.6612 5.26983C12.4673 4.48482 11 5.50658 11 7.12303Z"/></g></svg>
       </button>
+    </div>
+    <div class="speed-control">
+      <div class="speed-pill" role="group" aria-label="Reading speed">
+        <button type="button" id="speed-down" class="speed-step" title="Slower (Shift+,)" aria-label="Slower">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg>
+        </button>
+        <button type="button" id="speed-value" class="speed-value" title="Reading speed. Click to reset to 1×">1×</button>
+        <button type="button" id="speed-up" class="speed-step" title="Faster (Shift+.)" aria-label="Faster">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M12 5v14" fill="none" stroke="currentColor" stroke-linecap="round" stroke-width="2"/></svg>
+        </button>
+      </div>
+      <div class="speed-note" id="speed-note"></div>
     </div>
   </div>
 </main>
@@ -683,29 +734,31 @@
       fBlur += fbm(uv + vec2(0.0,  blurR) + 2.0 * r) * 0.145;
       fBlur += fbm(uv + vec2(0.0, -blurR) + 2.0 * r) * 0.145;
 
-      float b2 = blurR * 1.45;
-      fBlur += (
-        fbm(uv + vec2( b2, 0.0) + 2.0 * r) +
-        fbm(uv + vec2(-b2, 0.0) + 2.0 * r) +
-        fbm(uv + vec2(0.0,  b2) + 2.0 * r) +
-        fbm(uv + vec2(0.0, -b2) + 2.0 * r)
-      ) * voice * 0.144;
+      if (voice > 0.005) {
+        float b2 = blurR * 1.45;
+        fBlur += (
+          fbm(uv + vec2( b2, 0.0) + 2.0 * r) +
+          fbm(uv + vec2(-b2, 0.0) + 2.0 * r) +
+          fbm(uv + vec2(0.0,  b2) + 2.0 * r) +
+          fbm(uv + vec2(0.0, -b2) + 2.0 * r)
+        ) * voice * 0.144;
 
-      float bd = blurR * 0.707;
-      fBlur += (
-        fbm(uv + vec2( bd,  bd) + 2.0 * r) +
-        fbm(uv + vec2(-bd,  bd) + 2.0 * r) +
-        fbm(uv + vec2( bd, -bd) + 2.0 * r) +
-        fbm(uv + vec2(-bd, -bd) + 2.0 * r)
-      ) * voice * 0.116;
+        float bd = blurR * 0.707;
+        fBlur += (
+          fbm(uv + vec2( bd,  bd) + 2.0 * r) +
+          fbm(uv + vec2(-bd,  bd) + 2.0 * r) +
+          fbm(uv + vec2( bd, -bd) + 2.0 * r) +
+          fbm(uv + vec2(-bd, -bd) + 2.0 * r)
+        ) * voice * 0.116;
 
-      float b3 = blurR * 2.4;
-      fBlur += (
-        fbm(uv + vec2( b3, 0.0) + 2.0 * r) +
-        fbm(uv + vec2(-b3, 0.0) + 2.0 * r) +
-        fbm(uv + vec2(0.0,  b3) + 2.0 * r) +
-        fbm(uv + vec2(0.0, -b3) + 2.0 * r)
-      ) * voice * 0.088;
+        float b3 = blurR * 2.4;
+        fBlur += (
+          fbm(uv + vec2( b3, 0.0) + 2.0 * r) +
+          fbm(uv + vec2(-b3, 0.0) + 2.0 * r) +
+          fbm(uv + vec2(0.0,  b3) + 2.0 * r) +
+          fbm(uv + vec2(0.0, -b3) + 2.0 * r)
+        ) * voice * 0.088;
+      }
 
       float toneRaw = length(q) / (length(q) + length(r) + 0.06);
       float toneMix = smoothstep(0.32, 0.68, toneRaw);
@@ -922,12 +975,14 @@
   buildSchemeGrid();
   applyTheme('donna');
 
-  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  // Soft blurred fog background looks identical at 0.5x CSS resolution while
+  // cutting fragment shader pixel count by 16x vs Retina dpr=2.
+  const RENDER_SCALE = 0.5;
   function resize() {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    canvas.width  = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
+    canvas.width  = Math.max(1, Math.round(w * RENDER_SCALE));
+    canvas.height = Math.max(1, Math.round(h * RENDER_SCALE));
     gl.viewport(0, 0, canvas.width, canvas.height);
   }
   window.addEventListener('resize', resize);
@@ -940,9 +995,12 @@
   let audioActiveTarget = 0.0;
   let audioBassTarget = 0.0;
   let audioTrebleTarget = 0.0;
+  let onFrameAudioTick = null;
 
   function render(now) {
     requestAnimationFrame(render);
+    if (document.hidden) return;
+    if (onFrameAudioTick) onFrameAudioTick();
     const elapsed = (now - startTime) * 0.001;
 
     // Smoothly interpolate state values for fluid color transitions
@@ -982,6 +1040,7 @@
       analyser = audioCtx.createAnalyser();
       analyser.fftSize = 1024;
       analyser.smoothingTimeConstant = 0.6;
+      analyser.connect(audioCtx.destination);
       freqData = new Uint8Array(analyser.frequencyBinCount);
       waveData = new Uint8Array(analyser.fftSize);
     }
@@ -989,7 +1048,6 @@
       try {
         const source = audioCtx.createMediaElementSource(audio);
         source.connect(analyser);
-        analyser.connect(audioCtx.destination);
         audioSourceConnected = true;
       } catch (e) {
         console.warn('Audio graph setup failed:', e);
@@ -1001,8 +1059,241 @@
     }
   }
 
+  // Plays local-voice audio while it is still being generated. Segments of
+  // 16-bit PCM arrive from /api/tts/stream and are scheduled back to back on
+  // the AudioContext clock, so they join without gaps. If playback catches up
+  // with generation it waits ("buffering") and resumes when the next segment
+  // lands. Positions are in media seconds from the start of the text.
+  class PcmStreamPlayer {
+    constructor(ctx, destination, sampleRate, onState) {
+      this.ctx = ctx;
+      this.destination = destination;
+      this.sampleRate = sampleRate;
+      this.onState = onState;    // 'speaking' | 'buffering' | 'paused' | 'ended'
+      this.segments = [];        // { buffer, start }
+      this.available = 0;        // seconds of audio received so far
+      this.complete = false;     // no more segments are coming
+      this.wantsPlay = false;    // the listener pressed play
+      this.starved = false;      // wants to play but caught up with generation
+      this.pos = 0;              // position while not running
+      this.anchorCtxTime = 0;    // ctx time at which anchorPos is heard
+      this.anchorPos = 0;
+      this.sources = [];
+      this.timer = null;
+      this.markers = [];         // { pos, start, len }: where text segments begin (local voices)
+      this.baseOffset = 0;       // index in the full text where this stream's text starts
+      this.speed = 1;
+    }
+
+    addMarker(start, len) {
+      this.markers.push({ pos: this.available, start: this.baseOffset + start, len });
+    }
+
+    // Reached the end of everything that will be generated.
+    get finished() {
+      return this.complete && !this.wantsPlay && this.pos >= this.available - 0.001;
+    }
+
+    get running() { return this.wantsPlay && !this.starved; }
+
+    position() {
+      if (!this.running) return this.pos;
+      const elapsed = Math.max(0, this.ctx.currentTime - this.anchorCtxTime);
+      return Math.min(this.available, this.anchorPos + elapsed);
+    }
+
+    appendPcm16(bytes) {
+      const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength);
+      const n = bytes.byteLength >> 1;
+      if (!n) return;
+      const buffer = this.ctx.createBuffer(1, n, this.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < n; i++) data[i] = view.getInt16(i * 2, true) / 32768;
+
+      const seg = { buffer, start: this.available };
+      this.segments.push(seg);
+      this.available += buffer.duration;
+
+      if (!this.wantsPlay) return;
+      if (this.starved) {
+        this.runFrom(this.pos);
+        return;
+      }
+      // Too late to join seamlessly (playback already reached the old end
+      // between timer ticks): restart cleanly from this segment.
+      const heard = this.anchorPos + (this.ctx.currentTime - this.anchorCtxTime);
+      if (heard > seg.start - 0.02) this.runFrom(Math.min(heard, seg.start));
+      else this.schedule(seg);
+    }
+
+    markComplete() {
+      this.complete = true;
+      if (this.wantsPlay && this.starved) this.finish();
+    }
+
+    play() {
+      if (this.wantsPlay) return;
+      if (this.complete && this.pos >= this.available - 0.001) this.pos = 0;
+      this.wantsPlay = true;
+      this.timer = setInterval(() => this.tick(), 50);
+      this.runFrom(this.pos);
+    }
+
+    pause() {
+      if (!this.wantsPlay) return;
+      this.pos = this.position();
+      this.halt();
+      this.onState('paused');
+    }
+
+    seekBy(seconds) {
+      const target = Math.max(0, Math.min(this.available, this.position() + seconds));
+      if (this.wantsPlay) this.runFrom(target);
+      else this.pos = target;
+    }
+
+    destroy() {
+      this.halt();
+    }
+
+    // ── internals ──
+    runFrom(p) {
+      this.stopSources();
+      this.pos = p;
+      if (p >= this.available - 0.001) {
+        if (this.complete) { this.finish(); return; }
+        if (!this.starved) { this.starved = true; this.onState('buffering'); }
+        return;
+      }
+      this.starved = false;
+      this.anchorCtxTime = this.ctx.currentTime + 0.05;
+      this.anchorPos = p;
+      for (const seg of this.segments) {
+        if (seg.start + seg.buffer.duration > p) this.schedule(seg);
+      }
+      this.onState('speaking');
+    }
+
+    schedule(seg) {
+      const offset = Math.max(0, this.anchorPos - seg.start);
+      const when = this.anchorCtxTime + Math.max(0, seg.start - this.anchorPos);
+      const src = this.ctx.createBufferSource();
+      src.buffer = seg.buffer;
+      src.connect(this.destination);
+      src.onended = () => {
+        const i = this.sources.indexOf(src);
+        if (i >= 0) this.sources.splice(i, 1);
+      };
+      src.start(when, offset);
+      this.sources.push(src);
+    }
+
+    tick() {
+      if (!this.running) return;
+      const heard = this.anchorPos + (this.ctx.currentTime - this.anchorCtxTime);
+      if (heard < this.available) return;
+      this.pos = this.available;
+      this.stopSources();
+      if (this.complete) {
+        this.finish();
+      } else {
+        this.starved = true;
+        this.onState('buffering');
+      }
+    }
+
+    finish() {
+      this.pos = this.available;
+      this.halt();
+      this.onState('ended');
+    }
+
+    halt() {
+      this.stopSources();
+      this.wantsPlay = false;
+      this.starved = false;
+      if (this.timer) { clearInterval(this.timer); this.timer = null; }
+    }
+
+    stopSources() {
+      for (const src of this.sources) {
+        src.onended = null;
+        try { src.stop(); } catch (e) { /* already stopped */ }
+        src.disconnect();
+      }
+      this.sources = [];
+    }
+  }
+
+  // One interface over both playback paths: the <audio> element (cloud
+  // voices, complete MP3 files) and PcmStreamPlayer (local voices, streamed).
+  const player = {
+    mode: null,     // 'element' | 'stream' | null
+    stream: null,
+    abort: null,    // AbortController for an in-flight stream request
+
+    hasMedia() {
+      if (this.mode === 'element') return !!audio.src;
+      return this.mode === 'stream';
+    },
+    // Audio is actually coming out of the speakers.
+    isPlaying() {
+      if (this.mode === 'element') return !!audio.src && !audio.paused && !audio.ended;
+      if (this.mode === 'stream') return this.stream.running;
+      return false;
+    },
+    // The listener wants playback (includes waiting on generation).
+    isActive() {
+      if (this.mode === 'stream') return this.stream.wantsPlay;
+      return this.isPlaying();
+    },
+    async play() {
+      ensureAudioGraph();
+      if (audioCtx?.state === 'suspended') await audioCtx.resume();
+      if (this.mode === 'element') await audio.play();
+      else if (this.mode === 'stream') this.stream.play();
+    },
+    pause() {
+      if (this.mode === 'element') audio.pause();
+      else if (this.mode === 'stream') this.stream.pause();
+    },
+    seekBy(seconds) {
+      if (this.mode === 'element' && audio.src) {
+        audio.currentTime = Math.max(0, Math.min(audio.duration || 0, audio.currentTime + seconds));
+      } else if (this.mode === 'stream') {
+        this.stream.seekBy(seconds);
+      }
+    },
+    reset() {
+      if (this.abort) { this.abort.abort(); this.abort = null; }
+      if (this.stream) { this.stream.destroy(); this.stream = null; }
+      if (audio.src) {
+        audio.pause();
+        audio.removeAttribute('src');
+      }
+      if (audioBlobUrl) { URL.revokeObjectURL(audioBlobUrl); audioBlobUrl = null; }
+      this.mode = null;
+    },
+  };
+
+  function onStreamState(state) {
+    if (state === 'speaking') {
+      setStatus('speaking');
+      updatePlayIcon(true);
+    } else if (state === 'buffering') {
+      setStatus('generating');
+      updatePlayIcon(true);
+    } else if (state === 'paused') {
+      setStatus('paused');
+      updatePlayIcon(false);
+    } else {
+      setStatus('idle');
+      updatePlayIcon(false);
+    }
+  }
+
   function sampleAudio() {
-    if (!analyser || audio.paused || audio.ended) {
+    if (!analyser || !player.isPlaying()) {
       return { level: 0, bass: 0, treble: 0 };
     }
     analyser.getByteTimeDomainData(waveData);
@@ -1028,10 +1319,9 @@
     return { level, bass, treble };
   }
 
-  // Animation loop that reads audio and drives the shader uniforms
-  function tweenFluid() {
-    requestAnimationFrame(tweenFluid);
-    const isPlaying = audio.src && !audio.paused && !audio.ended;
+  // Sample audio once per rendered frame to drive the shader uniforms
+  function tickFluidAudio() {
+    const isPlaying = player.isPlaying();
 
     if (isPlaying && fluidReactive) {
       if (audioCtx && audioCtx.state === 'suspended') {
@@ -1047,17 +1337,102 @@
       window.__fluidSetTreble(0);
     }
   }
+  onFrameAudioTick = tickFluidAudio;
 
   // ═══════════════════════════════════════════════════════════════════════════════
   // TTS APP LOGIC
   // ═══════════════════════════════════════════════════════════════════════════════
 
-  function apiPost(url, body) {
+  function apiPost(url, body, signal) {
     const headers = { 'Content-Type': 'application/json' };
     if (window.__DONNA_API_TOKEN) {
       headers['X-Donna-Token'] = window.__DONNA_API_TOKEN;
     }
-    return fetch(url, { method: 'POST', headers, body: JSON.stringify(body) });
+    return fetch(url, { method: 'POST', headers, body: JSON.stringify(body), signal });
+  }
+
+  // Start /api/tts/stream (local MLX and cloud providers) and resolve with a
+  // PcmStreamPlayer as soon as the first audio chunk arrives. The rest of the
+  // stream keeps feeding that player in the background. Frame format (see app.py):
+  // 1 byte type ('A' audio, 'E' error, 'D' done) | 4-byte big-endian length | payload.
+  async function streamSpeech(text, provider, voice, speed, baseOffset) {
+    const controller = new AbortController();
+    player.abort = controller;
+    const resp = await apiPost('/api/tts/stream', { text, provider, voice, speed }, controller.signal);
+    if (!resp.ok) {
+      const err = await resp.json().catch(() => ({}));
+      throw new Error(err.error || 'TTS request failed');
+    }
+    const sampleRate = Number(resp.headers.get('X-Sample-Rate')) || 24000;
+    ensureAudioGraph();
+    const stream = new PcmStreamPlayer(audioCtx, analyser, sampleRate, onStreamState);
+    stream.baseOffset = baseOffset;
+    stream.speed = speed;
+    const reader = resp.body.getReader();
+
+    return new Promise((resolveFirst, rejectFirst) => {
+      let gotAudio = false;
+      let settled = false;   // the server sent 'D' or 'E'
+
+      const fail = (message) => {
+        if (!gotAudio) {
+          rejectFirst(new Error(message));
+        } else if (player.stream === stream) {
+          // Keep what was generated playable; regenerate on the next Play.
+          stream.markComplete();
+          lastGeneratedKey = '';
+          showError(message);
+        }
+      };
+
+      (async () => {
+        let pending = new Uint8Array(0);
+        try {
+          for (;;) {
+            const { value, done } = await reader.read();
+            if (done) break;
+            const merged = new Uint8Array(pending.length + value.length);
+            merged.set(pending);
+            merged.set(value, pending.length);
+            pending = merged;
+
+            let off = 0;
+            while (pending.length - off >= 5) {
+              const kind = pending[off];
+              const len = new DataView(pending.buffer, pending.byteOffset + off + 1, 4).getUint32(0);
+              if (pending.length - off - 5 < len) break;
+              const payload = pending.subarray(off + 5, off + 5 + len);
+              off += 5 + len;
+              if (kind === 0x54 && len === 8) { // 'T'
+                const dv = new DataView(payload.buffer, payload.byteOffset, 8);
+                stream.addMarker(dv.getUint32(0), dv.getUint32(4));
+              } else if (kind === 0x41) {     // 'A'
+                stream.appendPcm16(payload);
+                if (!gotAudio) { gotAudio = true; resolveFirst(stream); }
+              } else if (kind === 0x44) {     // 'D'
+                settled = true;
+                stream.markComplete();
+              } else if (kind === 0x45) {     // 'E'
+                settled = true;
+                fail(new TextDecoder().decode(payload));
+              }
+            }
+            pending = pending.slice(off);
+          }
+          if (!settled) fail('Speech generation stopped unexpectedly. Please try again.');
+          else if (!gotAudio) rejectFirst(new Error('No audio was generated for this text.'));
+        } catch (e) {
+          if (e.name === 'AbortError') {
+            if (!gotAudio) rejectFirst(e);
+            stream.destroy();
+            return;
+          }
+          fail(e.message || 'Speech generation failed. Please try again.');
+        } finally {
+          if (player.abort === controller) player.abort = null;
+        }
+      })();
+    });
   }
 
   let currentProvider = 'local';
@@ -1118,17 +1493,29 @@
   const errorEl = document.getElementById('errorMsg');
   const settingsVoiceSelect = document.getElementById('settings-voice');
 
+  let statusMode = 'idle';   // mirrored to the menu-bar panel
+  let lastError = '';
+  let publishQueued = false;
+  let genToken = 0;          // identifies the newest generateAudio() call
+  let genOffset = 0;         // text offset that call started from
+
   function hideError() {
     errorEl.classList.remove('visible');
     errorEl.textContent = '';
+    lastError = '';
+    publishState();
   }
 
   function showError(msg) {
     errorEl.textContent = msg;
     errorEl.classList.add('visible');
+    lastError = msg;
+    publishState();
   }
 
   function setStatus(mode) {
+    statusMode = mode === 'speaking' || mode === 'generating' || mode === 'paused' ? mode : 'idle';
+    publishState();
     if (mode === 'speaking') {
       statusDot.style.background = themeAccent1;
       statusDot.style.boxShadow = `0 0 8px ${themeAccent1}`;
@@ -1148,12 +1535,166 @@
     }
   }
 
+  const ICON_PLAY_PATH = '<path fill="currentColor" d="M20.4086 9.35258C22.5305 10.5065 22.5305 13.4935 20.4086 14.6474L7.59662 21.6145C5.53435 22.736 3 21.2763 3 18.9671L3 5.0329C3 2.72368 5.53435 1.26402 7.59661 2.38548L20.4086 9.35258Z"/>';
+  const ICON_PAUSE_PATH = '<path fill="currentColor" d="M2 6C2 4.11438 2 3.17157 2.58579 2.58579C3.17157 2 4.11438 2 6 2C7.88562 2 8.82843 2 9.41421 2.58579C10 3.17157 10 4.11438 10 6V18C10 19.8856 10 20.8284 9.41421 21.4142C8.82843 22 7.88562 22 6 22C4.11438 22 3.17157 22 2.58579 21.4142C2 20.8284 2 19.8856 2 18V6Z"/><path fill="currentColor" d="M14 6C14 4.11438 14 3.17157 14.5858 2.58579C15.1716 2 16.1144 2 18 2C19.8856 2 20.8284 2 21.4142 2.58579C22 3.17157 22 4.11438 22 6V18C22 19.8856 22 20.8284 21.4142 21.4142C20.8284 22 19.8856 22 18 22C16.1144 22 15.1716 22 14.5858 21.4142C14 20.8284 14 19.8856 14 18V6Z"/>';
+
   function updatePlayIcon(playing) {
-    playIcon.setAttribute('icon', playing ? 'solar:pause-bold' : 'solar:play-bold');
+    playIcon.innerHTML = playing ? ICON_PAUSE_PATH : ICON_PLAY_PATH;
+    publishState();
+  }
+
+  // What was generated: voice + text. Speed is tracked separately so a speed
+  // change can pick up where the listener is instead of starting over.
+  function contentKey() {
+    return `${currentProvider}:${selectedVoiceId}:${input.value.trim()}`;
   }
 
   function generationKey() {
-    return `${currentProvider}:${selectedVoiceId}:${input.value.trim()}`;
+    return `${contentKey()}@${effectiveSpeed(currentSpeed)}`;
+  }
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // READING SPEED
+  // ═══════════════════════════════════════════════════════════════════════════
+  const SPEED_STEPS = [0.75, 0.9, 1, 1.1, 1.25, 1.5, 1.75, 2];
+  // Cloud APIs accept a narrower range; local Kokoro voices take all steps.
+  const PROVIDER_SPEED_LIMITS = {
+    elevenlabs: { min: 0.7, max: 1.2, name: 'ElevenLabs' },
+    cartesia: { min: 0.6, max: 1.5, name: 'Cartesia' },
+  };
+  let currentSpeed = 1;
+  let resumeAt = null;          // { key, offset }: redo an aborted request from here
+  let speedRestartTimer = null; // pending regenerate after a speed change
+  let speedSaveTimer = null;
+  const speedValueEl = document.getElementById('speed-value');
+  const speedNoteEl = document.getElementById('speed-note');
+  const speedDownBtn = document.getElementById('speed-down');
+  const speedUpBtn = document.getElementById('speed-up');
+
+  // The speed a provider will actually produce (cloud APIs cap the range).
+  function effectiveSpeed(v) {
+    const limit = PROVIDER_SPEED_LIMITS[currentProvider];
+    return limit ? Math.min(limit.max, Math.max(limit.min, v)) : v;
+  }
+
+  // The stream in the player belongs to the current text and voice and
+  // hasn't played to its end, so a new speed can continue from where it is.
+  function resumableStream() {
+    const s = player.mode === 'stream' ? player.stream : null;
+    return s && !s.finished && lastGeneratedKey.startsWith(contentKey() + '@') ? s : null;
+  }
+
+  function cancelSpeedRestart() {
+    clearTimeout(speedRestartTimer);
+    speedRestartTimer = null;
+  }
+
+  function saveSpeedSoon() {
+    clearTimeout(speedSaveTimer);
+    speedSaveTimer = setTimeout(() => apiPost('/api/config', { speed: currentSpeed }).catch(() => {}), 600);
+  }
+
+  function formatSpeed(v) {
+    return `${Number(v.toFixed(2))}×`;
+  }
+
+  function speedNote() {
+    const limit = PROVIDER_SPEED_LIMITS[currentProvider];
+    if (limit && (currentSpeed > limit.max || currentSpeed < limit.min)) {
+      const capped = Math.min(limit.max, Math.max(limit.min, currentSpeed));
+      return `${limit.name} voices play at ${formatSpeed(capped)}`;
+    }
+    if (currentProvider === 'openai' && currentSpeed !== 1) {
+      return 'OpenAI voices follow speed loosely';
+    }
+    return '';
+  }
+
+  function syncSpeedUI() {
+    speedValueEl.textContent = formatSpeed(currentSpeed);
+    speedDownBtn.disabled = currentSpeed <= SPEED_STEPS[0];
+    speedUpBtn.disabled = currentSpeed >= SPEED_STEPS[SPEED_STEPS.length - 1];
+    speedNoteEl.textContent = speedNote();
+    publishState();
+  }
+
+  function nearestStepIndex(v) {
+    let best = 0;
+    SPEED_STEPS.forEach((s, i) => {
+      if (Math.abs(s - v) < Math.abs(SPEED_STEPS[best] - v)) best = i;
+    });
+    return best;
+  }
+
+  function stepSpeed(direction) {
+    const i = nearestStepIndex(currentSpeed);
+    const next = SPEED_STEPS[Math.max(0, Math.min(SPEED_STEPS.length - 1, i + direction))];
+    setSpeed(next);
+  }
+
+  // Start of the sentence containing text index i.
+  function sentenceStart(text, i) {
+    const re = /[.!?\u2026]["'\u201d\u2019)\]]?\s+|\n\s*/g;
+    let start = 0;
+    let m;
+    while ((m = re.exec(text)) && m.index + m[0].length <= i) start = m.index + m[0].length;
+    while (start < text.length && /\s/.test(text[start])) start++;
+    return start >= text.length ? 0 : start;
+  }
+
+  // Map the current playback position back to a place in the text.
+  function currentTextOffset() {
+    const s = player.stream;
+    if (!s) return 0;
+    const text = input.value.trim();
+    const p = s.position();
+    let approx;
+    let idx = -1;
+    for (let i = 0; i < s.markers.length && s.markers[i].pos <= p + 1e-3; i++) idx = i;
+    if (idx >= 0) {
+      // Local voices: interpolate inside the segment being spoken.
+      const m = s.markers[idx];
+      const next = s.markers[idx + 1];
+      const end = next ? next.pos : s.available;
+      const frac = end > m.pos ? Math.min(1, (p - m.pos) / (end - m.pos)) : 0;
+      approx = m.start + frac * m.len;
+    } else if (s.complete && s.available > 0) {
+      approx = s.baseOffset + (p / s.available) * (text.length - s.baseOffset);
+    } else {
+      // Cloud voices mid-stream: ~14 characters per second at 1×.
+      approx = s.baseOffset + p * 14 * s.speed;
+    }
+    return sentenceStart(text, Math.min(text.length - 1, Math.max(0, Math.floor(approx))));
+  }
+
+  function setSpeed(value, { save = true } = {}) {
+    const v = Math.min(SPEED_STEPS[SPEED_STEPS.length - 1], Math.max(SPEED_STEPS[0], Number(value) || 1));
+    if (v === currentSpeed) { syncSpeedUI(); return; }
+    const audibleChange = effectiveSpeed(v) !== effectiveSpeed(currentSpeed);
+    // Playing, waiting on audio, or a restart already queued from a click moments ago.
+    const wasActive = player.isActive() || generating || speedRestartTimer !== null;
+
+    currentSpeed = v;
+    syncSpeedUI();
+    if (save) saveSpeedSoon();
+    if (!audibleChange || !wasActive) return;
+    if (generating && !resumeAt) {
+      // Still waiting on the first audio at the old speed: redo that request.
+      resumeAt = { key: contentKey(), offset: genOffset };
+    }
+    if (!(resumableStream() || resumeAt)) return;
+
+    // Continue from the current sentence at the new speed. Wait for rapid
+    // clicks to settle before regenerating.
+    cancelSpeedRestart();
+    if (generating) player.reset();   // abort the request at the old speed
+    else player.pause();
+    setStatus('generating');
+    updatePlayIcon(true);
+    speedRestartTimer = setTimeout(() => {
+      speedRestartTimer = null;
+      togglePlay();
+    }, 350);
   }
 
   async function loadVoices() {
@@ -1192,6 +1733,7 @@
         applyTheme(cfg.fluid_scheme);
       }
       fluidReactive = cfg.fluid_reactive !== false;
+      if (typeof cfg.speed === 'number') setSpeed(cfg.speed, { save: false });
       settingsFluidReactive = fluidReactive;
       syncFluidReactiveUI();
       syncSettingsProviderUI();
@@ -1244,8 +1786,10 @@
     lastGeneratedKey = '';
   }
 
-  async function generateAudio() {
-    const text = input.value.trim();
+  async function generateAudio(fromOffset = 0) {
+    cancelSpeedRestart();
+    const fullText = input.value.trim();
+    const text = fromOffset > 0 ? fullText.slice(fromOffset) : fullText;
     if (!text) {
       showError('Please enter some text first.');
       return false;
@@ -1255,37 +1799,39 @@
       return false;
     }
 
+    const token = ++genToken;
+    genOffset = fromOffset;
     generating = true;
     hideError();
     playBtn.disabled = true;
     playWrap.classList.add('loading');
     setStatus('generating');
+    player.reset();
+    // Create/resume the AudioContext while we're still inside the click.
+    ensureAudioGraph();
+    const key = generationKey();
 
     try {
-      const resp = await apiPost('/api/tts', {
-        text, provider: currentProvider, voice: selectedVoiceId,
-      });
-      if (!resp.ok) {
-        const err = await resp.json();
-        throw new Error(err.error || 'TTS request failed');
-      }
-      const blob = await resp.blob();
-      if (audioBlobUrl) URL.revokeObjectURL(audioBlobUrl);
-      audioBlobUrl = URL.createObjectURL(blob);
-      audio.src = audioBlobUrl;
-      lastGeneratedKey = generationKey();
-      ensureAudioGraph();
-      if (audioCtx?.state === 'suspended') await audioCtx.resume();
-      await audio.play();
+      // All providers stream 24 kHz PCM so playback starts on the first chunk.
+      const stream = await streamSpeech(text, currentProvider, selectedVoiceId, currentSpeed, fromOffset);
+      if (token !== genToken) { stream.destroy(); return false; }  // superseded meanwhile
+      player.mode = 'stream';
+      player.stream = stream;
+      lastGeneratedKey = key;
+      await player.play();
       return true;
     } catch (e) {
+      if (e.name === 'AbortError') return false;  // superseded by Clear or a new request
       showError(e.message);
       setStatus('idle');
       return false;
     } finally {
-      generating = false;
-      playBtn.disabled = false;
-      playWrap.classList.remove('loading');
+      if (token === genToken) {
+        generating = false;
+        playBtn.disabled = false;
+        playWrap.classList.remove('loading');
+        publishState();
+      }
     }
   }
 
@@ -1297,24 +1843,36 @@
       return;
     }
     if (generating) return;
+    if (speedRestartTimer !== null) {
+      // Pressed during the pause before a speed restart: stay paused there.
+      cancelSpeedRestart();
+      setStatus('paused');
+      updatePlayIcon(false);
+      return;
+    }
 
-    const needsGenerate = !audio.src || lastGeneratedKey !== generationKey();
+    // A stream that began mid-text (after a speed change) restarts from the
+    // top once it has played to the end.
+    const finishedPartial = player.mode === 'stream' && player.stream?.finished && player.stream.baseOffset > 0;
+    const needsGenerate = !player.hasMedia() || lastGeneratedKey !== generationKey() || finishedPartial;
 
     if (needsGenerate) {
-      const ok = await generateAudio();
-      if (!ok) return;
-    } else if (audio.paused) {
-      ensureAudioGraph();
-      if (audioCtx?.state === 'suspended') await audioCtx.resume();
-      await audio.play();
+      // Same text and voice at a new speed: continue from the current sentence
+      // (worked out now, so skips made while paused count).
+      let resume = 0;
+      if (resumableStream()) resume = currentTextOffset();
+      else if (resumeAt && resumeAt.key === contentKey()) resume = resumeAt.offset;
+      resumeAt = null;
+      await generateAudio(resume);
+    } else if (player.isActive()) {
+      player.pause();
     } else {
-      audio.pause();
+      await player.play();
     }
   }
 
   function skip(seconds) {
-    if (!audio.src) return;
-    audio.currentTime = Math.max(0, Math.min(audio.duration || 0, audio.currentTime + seconds));
+    player.seekBy(seconds);
   }
 
   function syncFluidReactiveUI() {
@@ -1398,20 +1956,25 @@
 
   input.addEventListener('input', () => {
     lastGeneratedKey = '';
+    resumeAt = null;
+    cancelSpeedRestart();
     resizeTextBubble();
   });
 
   document.getElementById('clear-btn').addEventListener('click', () => {
     input.value = '';
     resizeTextBubble();
-    audio.pause();
-    audio.removeAttribute('src');
-    if (audioBlobUrl) URL.revokeObjectURL(audioBlobUrl);
-    audioBlobUrl = null;
+    cancelSpeedRestart();
+    player.reset();
     lastGeneratedKey = '';
+    resumeAt = null;
     setStatus('idle');
     updatePlayIcon(false);
   });
+
+  speedDownBtn.addEventListener('click', () => stepSpeed(-1));
+  speedUpBtn.addEventListener('click', () => stepSpeed(1));
+  speedValueEl.addEventListener('click', () => setSpeed(1));
 
   playBtn.addEventListener('click', () => togglePlay());
   document.getElementById('rewind-btn').addEventListener('click', () => skip(-10));
@@ -1449,7 +2012,63 @@
       e.preventDefault();
       togglePlay();
     }
+    // YouTube-style speed keys: Shift+. faster, Shift+, slower.
+    if (e.target !== input && !e.metaKey && !e.ctrlKey && (e.key === '>' || e.key === '<')) {
+      e.preventDefault();
+      stepSpeed(e.key === '>' ? 1 : -1);
+    }
   });
+
+  // ═══════════════════════════════════════════════════════════════════════════
+  // REMOTE (menu-bar quick-read panel drives playback here)
+  // ═══════════════════════════════════════════════════════════════════════════
+  function remoteState() {
+    const scheme = (FLUID_SCHEMES[currentFluidScheme] || FLUID_SCHEMES.donna).ui;
+    return {
+      status: statusMode,
+      active: player.isActive() || generating,
+      speed: currentSpeed,
+      speedNote: speedNote(),
+      error: lastError,
+      hasText: !!input.value.trim(),
+      accent1: scheme.accent1,
+      accent2: scheme.accent2,
+    };
+  }
+
+  function publishState() {
+    if (publishQueued) return;
+    publishQueued = true;
+    queueMicrotask(() => {
+      publishQueued = false;
+      window.pywebview?.api?.report_state?.(remoteState());
+    });
+  }
+
+  window.donnaRemote = {
+    speak(text) {
+      text = String(text || '').trim();
+      if (!text) return;
+      input.value = text;
+      resizeTextBubble();
+      lastGeneratedKey = '';
+      resumeAt = null;
+      hideError();
+      return generateAudio();
+    },
+    toggle() { return togglePlay(); },
+    setSpeed(v) { setSpeed(v); },
+    skip(seconds) { skip(seconds); },
+    publish() { publishState(); },
+    state() { return remoteState(); },
+    // For diagnostics: where the current stream sits in the text.
+    debug() {
+      const st = player.stream;
+      return st ? { baseOffset: st.baseOffset, markers: st.markers.length, speed: st.speed,
+                    pos: st.position(), available: st.available, complete: st.complete } : null;
+    },
+  };
+  window.addEventListener('pywebviewready', publishState);
 
   // Expose functions for inline onclick handlers
   window.selectSettingsProvider = selectSettingsProvider;
@@ -1466,12 +2085,12 @@
     document.getElementById('settings-fluid-reactive').addEventListener('change', (e) => {
       settingsFluidReactive = e.target.checked;
     });
-    tweenFluid();
     resizeTextBubble();
     syncAllBubbleShapes();
     window.addEventListener('resize', syncAllBubbleShapes);
     await Promise.all([loadVoices(), loadConfigStatus()]);
     applyProviderAndVoice();
+    syncSpeedUI();
   });
 
 })();
