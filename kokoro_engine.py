@@ -16,6 +16,10 @@ _init_lock = threading.Lock()
 # so serialize synthesis calls cleanly.
 _synth_lock = threading.Lock()
 SAMPLE_RATE = 24000
+# MLX keeps freed GPU buffers for reuse and, by default, never gives them back.
+# Varying sentence lengths make those buffers pile up (24 GB after a few minutes
+# of audio in testing), and the oversized cache also halves synthesis speed.
+MLX_CACHE_LIMIT_BYTES = 64 * 1024 * 1024
 
 # Streaming segment sizes (characters). Keep the very first segment concise so
 # audio starts quickly; later segments group sentences for natural prosody.
@@ -87,6 +91,8 @@ def _load_model(app_root):
 
     import mlx.core as mx
     from kokoro_mlx import Model, ModelConfig
+
+    mx.set_cache_limit(MLX_CACHE_LIMIT_BYTES)
 
     kokoro_dir = resolve_kokoro_dir(app_root)
     config_path = os.path.join(kokoro_dir, "config.json")
@@ -184,9 +190,16 @@ def _synthesize_segment(pipeline, segment, voice_path, speed=1.0):
             r.audio for r in pipeline(segment, voice=voice_path, speed=speed)
             if r.audio is not None
         ]
-        if not parts:
-            return None
-        audio = np.concatenate([np.asarray(p, dtype=np.float32).reshape(-1) for p in parts])
+        audio = (
+            np.concatenate([np.asarray(p, dtype=np.float32).reshape(-1) for p in parts])
+            if parts else None
+        )
+        # Hand this segment's scratch buffers back to the system so an idle
+        # Donna only holds the model weights.
+        import mlx.core as mx
+        mx.clear_cache()
+    if audio is None:
+        return None
     return audio if audio.size else None
 
 
